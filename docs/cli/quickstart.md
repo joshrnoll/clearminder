@@ -42,7 +42,15 @@ Capture a thought, turn it into a project and a next action, then find that acti
    clearminder clarify
    ```
 
-   Type `passport` in the fuzzy finder. Select `Renew passport` and press Enter. Choose **Project** in the wizard. Enter `Passport renewed` as the outcome and `Check renewal requirements` as the first next action. Set its context to `computer` and confirm the decision. The CLI prints the captured item's UUID:
+   Type `passport` in the fuzzy finder. Select `Renew passport` and press Enter. Choose **Project** in the wizard. Enter `Passport renewed` as the outcome and `Check renewal requirements` as the first next action. Set its context to `computer` and confirm the decision.
+
+   To skip the wizard, run this command in place of `clearminder clarify`. Use the UUID from step 2.
+
+   ```sh
+   clearminder clarify 2b04eb04-0b68-46d0-bbb2-44749578a50c project "Passport renewed" --next "Check renewal requirements" --context computer
+   ```
+
+   Either way, the CLI prints the captured item's UUID.
 
    ```text
    2b04eb04-0b68-46d0-bbb2-44749578a50c

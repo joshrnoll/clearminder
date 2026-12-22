@@ -10,7 +10,7 @@ The command prints the saved item's UUID on one line, with no other standard out
 
 ```sh
 item_id=$(clearminder capture "Ask Morgan about the lease")
-clearminder clarify "$item_id" --as next-action --action "Email Morgan for the lease"
+clearminder clarify "$item_id" next-action "Email Morgan for the lease" --non-interactive
 ```
 
 ## Capture text from another command

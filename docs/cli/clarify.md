@@ -31,32 +31,30 @@ Use these decisions in the guided flow:
 
 Use **Done** after you actually handle a short action. The CLI does not do the action for you. Trash remains available on the trash list until you choose to refile it.
 
-## Start at a decision
+## Specify the decision
 
-If you know where an item belongs, pass its UUID and a decision flag. The wizard skips the decision questions, asks for the fields that decision needs, and asks you to confirm before saving.
+After the inbox UUID, enter the kind and any text it needs. Quote text that contains spaces. Use flags for details such as the person or date. Each example clarifies a different item.
 
 ```sh
-clearminder clarify 2b04eb04-0b68-46d0-bbb2-44749578a50c --project
-clearminder clarify fd12274e-1a38-4e21-92a6-b417e3bebd82 --next-action
-clearminder clarify 592e2728-2fbb-4416-996b-f3f54b9d98e4 --waiting
+clearminder clarify 2b04eb04-0b68-46d0-bbb2-44749578a50c next-action "Email Morgan" --context computer
+clearminder clarify fd12274e-1a38-4e21-92a6-b417e3bebd82 waiting "Receive lease draft" --for Morgan
+clearminder clarify 592e2728-2fbb-4416-996b-f3f54b9d98e4 calendar "Submit renewal" --on 2026-11-06
+clearminder clarify b48a60e9-60d1-4f31-aaf4-7558fb386f86 project "Passport renewed" --next "Check requirements"
+clearminder clarify 4c872202-60df-451f-80d2-7db3f89df245 someday
 ```
 
-Other decision flags are `--calendar`, `--someday`, `--reference`, `--done`, and `--trash`. Use one decision flag per command. To attach an action to an existing project, choose Next action and enter the project in the wizard.
+A complete decision saves without prompting. At a terminal, the wizard can ask for missing details and confirmation. For `someday` and `reference`, omit the title to display the captured text.
+
+Use `--in-project UUID` with `next-action`, `waiting`, or `calendar` to attach the item to an existing project.
+
+Use `--at` with an RFC 3339 timestamp instead of `--on` when the time matters. For example, `--at 2026-11-06T09:00:00-05:00` records 9 a.m. with its time zone offset. A calendar item is a Clearminder reminder; the CLI does not sync an external calendar.
 
 ## Clarify an item in a script
 
-Pass a UUID, `--as`, and the fields required by that decision. The command does not prompt when `--as` is present. Do not combine `--as` with a decision flag.
+For scripts and agents, add `--non-interactive` to prevent all prompts. If required data is missing or invalid, the command fails without changing the item.
 
 ```sh
-clearminder clarify 2b04eb04-0b68-46d0-bbb2-44749578a50c --as next-action --action "Email Morgan for the lease" --context computer
-clearminder clarify fd12274e-1a38-4e21-92a6-b417e3bebd82 --as waiting --action "Lease draft from Morgan" --for Morgan
-clearminder clarify 592e2728-2fbb-4416-996b-f3f54b9d98e4 --as calendar --action "Submit renewal" --on 2026-11-06
-clearminder clarify b48a60e9-60d1-4f31-aaf4-7558fb386f86 --as project --outcome "Passport renewed" --next "Check renewal requirements" --context computer
-clearminder clarify 4c872202-60df-451f-80d2-7db3f89df245 --as reference
+clearminder clarify "$item_id" waiting "Receive lease draft" --for Morgan --non-interactive
 ```
-
-Use `--in-project UUID` with `--as next-action`, `--as waiting`, or `--as calendar` to attach the item to an existing project.
-
-Use `--at` with an RFC 3339 timestamp instead of `--on` when the time matters. For example, `--at 2026-11-06T09:00:00-05:00` records 9 a.m. with its time zone offset. A calendar item is a Clearminder reminder; the CLI does not sync an external calendar.
 
 For every decision and option, see the [command reference](reference.md). To change a decision after you save it, [organize the item](organize.md).
