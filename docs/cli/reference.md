@@ -12,6 +12,8 @@ The server sets both timestamps at creation. Each successful change updates `upd
 
 Commands that change data succeed only after the server confirms the write.
 
+The [DBML data contract](../contract.dbml) defines item fields, relationships, and rules for changes. The notes identify open questions.
+
 ## Server and sign-in
 
 | Command | Result |

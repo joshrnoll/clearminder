@@ -1,0 +1,92 @@
+// Validate with @dbml/core 13.1.1 using Parser.parse(source, "dbmlv2").
+
+Project Clearminder {
+  Note: '''
+  Logical contract for the item data in docs/cli/reference.md.
+  Field names follow the CLI JSON where specified. Table boundaries, type names
+  and separate URL and file entities are modeling choices. They do not prescribe
+  storage or require clients to expose internal keys.
+
+  Open questions
+  How do signed-in users own or share items?
+  What makes a project active and which lifecycle transitions are allowed?
+  Which metadata and reference format describe an upload, and where do files live?
+  '''
+}
+
+TablePartial entity {
+  id uuid [pk, not null, note: 'The server assigns a stable UUID.']
+  created_at timestamptz [not null, note: 'The server sets this once at creation.']
+  updated_at timestamptz [not null, note: 'The server sets this at creation and updates it on each successful write.']
+}
+
+Enum item_kind {
+  inbox
+  "next-action"
+  project
+  waiting
+  calendar
+  someday
+  reference
+  done
+  trash
+}
+
+Table items {
+  ~entity
+  kind item_kind [not null]
+  text text [note: 'Original text, including standard input when supplied.']
+  action text [note: 'Required for next-action, waiting and calendar. For waiting, this describes what to expect.']
+  context text [note: 'Optional for next-action.']
+  outcome text [note: 'Required for project.']
+  person text [note: 'Required for waiting.']
+  follow_up date [note: 'Optional for waiting.']
+  "on" date [note: 'Calendar date in YYYY-MM-DD format.']
+  "at" timestamptz [note: 'Calendar instant in RFC 3339 format with a time zone offset.']
+  title text [note: 'Optional for someday and reference. Without a title, display the original text when available.']
+  project_id uuid [ref: > items.id, note: 'Optional for next-action, waiting and calendar. The target must be an existing project.']
+
+  Note: '''
+  Capture creates one inbox item. It requires at least one non-empty input
+  across text, URLs and uploaded files. The content rule applies to capture,
+  including captures without text. It does not require a separate capture
+  for the first action of a project.
+
+  Only the kinds named on each decision field may use it. Calendar requires
+  exactly one of on and at. Inbox, done and trash have no decision fields.
+  Every clarification or organization change is atomic. Keep the original
+  UUID, creation time, text, URLs and file references. Update updated_at.
+
+  Clarify acts only on inbox items. For a project, the inbox item becomes
+  the project. In the same write, create a separate next-action with its own
+  UUID and timestamps. Set its project_id to the project UUID, its action
+  from --next and its optional context from --context. The CLI example
+  uses the initial action as the new item's text.
+
+  Organize acts only after clarification. It can edit a project outcome
+  but cannot create a project, change its kind or return an item to inbox.
+  Reuse applicable fields, clear inapplicable ones and require all mandatory destination
+  fields. A trashed item can move back to a list.
+
+  Find reminders by matching project_id to the project UUID. An active
+  project with no such reminders displays "Needs next action".
+  '''
+}
+
+Table item_urls {
+  ~entity
+  item_id uuid [not null, ref: > items.id]
+  url text [not null, note: 'One link in the urls array for each --url.']
+}
+
+Table item_files {
+  ~entity
+  item_id uuid [not null, ref: > items.id]
+  file_ref text [not null, note: 'Logical handle for the upload. The CLI sends file contents, not a local path as the reference.']
+
+  Note: '''
+  Each --file adds one upload. The files array returns references and
+  metadata without file bytes. The field name file_ref and its text type
+  are illustrative. The metadata fields and types remain open.
+  '''
+}
