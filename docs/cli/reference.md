@@ -1,6 +1,16 @@
 # Command reference
 
-Every item ID is a UUID. IDs stay the same when items move between lists. Commands that change data succeed only after the server confirms the write.
+Every domain object shares three fields that the server manages.
+
+| Field | Meaning |
+| --- | --- |
+| `id` | UUID that identifies the object. |
+| `created_at` | Time the server created the object. |
+| `updated_at` | Time of the last successful write to the object. |
+
+The server sets both timestamps at creation. Each successful change updates `updated_at`. Clarifying or moving an item preserves its `id`, `created_at`, and original content, including URLs and file references.
+
+Commands that change data succeed only after the server confirms the write.
 
 ## Server and sign-in
 
@@ -25,16 +35,17 @@ Commands that read or change items require a configured URL and a login for that
 
 | Command | Result |
 | --- | --- |
-| `clearminder capture TEXT` | Save `TEXT` as one inbox item and print its UUID. |
-| `clearminder capture -` | Save all of standard input as one inbox item and print its UUID. |
+| `clearminder capture [TEXT\|-] [--url URL]... [--file PATH]...` | Save one inbox item and print its UUID. |
 | `clearminder inbox [--json]` | List unclarified items, oldest first. |
-| `clearminder show ID` | Show one item, including its text, current list, and relevant fields. |
+| `clearminder show ID` | Show one item, including its content, current list, and relevant fields. |
 
-Empty captured text is an error. `capture` never reads standard input unless its argument is `-`.
+An inbox item can contain optional text, any number of URLs, and any number of uploaded files. At least one input must have content. With no content, `capture` exits with code `2` and creates no item.
+
+`-` reads all of standard input as the text. Otherwise, the CLI never reads standard input. Each `--url` adds one link. Each `--file` uploads the contents of a local file.
 
 ## Clarify
 
-`clearminder clarify` opens a fuzzy finder for inbox items. Type part of an item's captured text to narrow the results. An exact phrase is not required. Use the arrow keys to select an item and press Enter to open its clarification wizard. Press Escape to leave without changing an item. If the inbox is empty, the command prints `Inbox is empty` and exits successfully.
+`clearminder clarify` opens a fuzzy finder for inbox items. For items with text, type part of the captured text to narrow the results. An exact phrase is not required. Use the arrow keys to select an item and press Enter to open its clarification wizard. Press Escape to leave without changing an item. If the inbox is empty, the command prints `Inbox is empty` and exits successfully.
 
 `clearminder clarify ID` opens the wizard for that inbox item without the finder. Both the finder and the wizard require a terminal.
 
@@ -53,7 +64,7 @@ For both `clarify` and `organize`, `--non-interactive` disables the finder, wiza
 | `done` | None | None | None | Record that you completed the item. |
 | `trash` | None | None | None | Remove the item from active lists. |
 
-`TEXT` is required unless marked optional or absent. Someday and Reference display the original captured text when there is no title.
+`TEXT` is required unless marked optional or absent. If you omit the title, Someday and Reference display the original captured text when available. Items with only links or files do not require titles.
 
 For `project`, the captured UUID becomes the project UUID and the new action gets a separate UUID. The server saves both together. `--in-project ID` must name an existing project. `DATE` uses `YYYY-MM-DD`. `TIMESTAMP` uses RFC 3339 with a time zone offset. `--on` and `--at` cannot appear together.
 
@@ -63,12 +74,14 @@ For `project`, the captured UUID becomes the project UUID and the new action get
 
 By default, each list is a table with a header row. The first column is `ID`; other columns show the fields relevant to that list. Pass `--json` after the list name to get an array of item objects instead. `clearminder inbox --json` has the same output as `clearminder list inbox --json`. An empty list succeeds, with a header but no item rows in table mode and `[]` in JSON mode.
 
-Each JSON item has `id`, `kind`, and `text`. Other fields appear when they apply, including `action`, `outcome`, `context`, `project_id`, `person`, `on`, `at`, and `follow_up`. Field names use snake case. For example, `clearminder list next-actions --json` can return:
+Each JSON item has `id`, `created_at`, `updated_at`, and `kind`. Captured content can include `text`, a `urls` array, and a `files` array. File entries contain metadata and references. JSON output excludes file bytes. Other fields appear when they apply, including `action`, `outcome`, `context`, `project_id`, `person`, `on`, `at`, and `follow_up`. Field names use snake case. For example, `clearminder list next-actions --json` can return:
 
 ```json
 [
   {
     "id": "fd12274e-1a38-4e21-92a6-b417e3bebd82",
+    "created_at": "2026-10-20T12:00:00Z",
+    "updated_at": "2026-10-20T12:00:00Z",
     "kind": "next-action",
     "text": "Check renewal requirements",
     "action": "Check renewal requirements",
@@ -93,7 +106,7 @@ Each JSON item has `id`, `kind`, and `text`. Other fields appear when they apply
 
 Use `--context NAME` or `--clear-context` on a next action. Use `--in-project ID` or `--clear-project` on a next action, Waiting for item, or Calendar item. Use `--for PERSON` to change the person and `--follow-up DATE` or `--clear-follow-up` on a Waiting for item. To change a Calendar date, use `--on DATE` or `--at TIMESTAMP`.
 
-The destination can be `next-action`, `waiting`, `calendar`, `someday`, `reference`, `done`, or `trash`. The command reuses applicable text and fields, including action text when moving to Waiting for. Supply any missing details from the [Clarify table](#clarify). Moving clears fields that no longer apply. Without a title, Someday and Reference display the original captured text.
+The destination can be `next-action`, `waiting`, `calendar`, `someday`, `reference`, `done`, or `trash`. The command reuses applicable text and fields, including action text when moving to Waiting for. Supply any missing details from the [Clarify table](#clarify). Moving clears fields that no longer apply. Without a title, Someday and Reference display the original captured text when available.
 
 Only an existing project accepts `organize ID project TEXT`. It changes the outcome without creating another action. Projects cannot change kind, and only `clarify` can create a project.
 

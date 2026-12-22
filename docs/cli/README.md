@@ -2,7 +2,7 @@
 
 The `clearminder` CLI connects to your Clearminder server.
 
-`capture` returns the new item's UUID. List commands show tables by default and accept `--json` for scripts.
+`capture` saves text, links, or files together as one inbox item and returns the new item's UUID. List commands show tables by default and accept `--json` for scripts.
 Run `clearminder clarify` to search inbox items and open the clarification wizard.
 If you know the decision, use `clearminder clarify ID KIND [TEXT] [OPTIONS]`. Use `organize` for items that have left the inbox.
 

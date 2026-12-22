@@ -1,6 +1,6 @@
 # Clarify inbox items
 
-Run `clearminder clarify` at a terminal to open a fuzzy finder for your inbox. Type part of a captured item's text to narrow the results. You do not need an exact phrase. Select an item with the arrow keys and press Enter to open its clarification wizard. Press Escape to close the finder without changing an item.
+Run `clearminder clarify` at a terminal to open a fuzzy finder for your inbox. For items with text, type part of the text to narrow the results. You can also select an item without text. You do not need an exact phrase. Select an item with the arrow keys and press Enter to open its clarification wizard. Press Escape to close the finder without changing an item.
 
 ```sh
 clearminder clarify
@@ -12,7 +12,7 @@ If you already have an item's UUID, open its wizard directly:
 clearminder clarify 2b04eb04-0b68-46d0-bbb2-44749578a50c
 ```
 
-The wizard asks what the item means, whether it needs action, and where its reminder belongs. If you cancel before confirming, the item stays in the inbox. One confirmation saves the decision, removes the item from the inbox, and prints its UUID.
+The wizard asks what the item means, whether it needs action, and where its reminder belongs. If you cancel before confirming, the item stays in the inbox. The item keeps its links and files. One confirmation saves the decision, removes the item from the inbox, and prints its UUID.
 
 ## Choose a place for the item
 
@@ -43,7 +43,7 @@ clearminder clarify b48a60e9-60d1-4f31-aaf4-7558fb386f86 project "Passport renew
 clearminder clarify 4c872202-60df-451f-80d2-7db3f89df245 someday
 ```
 
-A complete decision saves without prompting. At a terminal, the wizard can ask for missing details and confirmation. For `someday` and `reference`, omit the title to display the captured text.
+A complete decision saves without prompting. At a terminal, the wizard can ask for missing details and confirmation. For `someday` and `reference`, omit the title to display the captured text when available. A link or file needs no title.
 
 Use `--in-project UUID` with `next-action`, `waiting`, or `calendar` to attach the item to an existing project.
 

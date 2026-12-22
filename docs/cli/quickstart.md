@@ -11,7 +11,7 @@ Capture a thought, turn it into a project and a next action, then find that acti
 
    Enter your username and password when prompted. The CLI confirms your username and server URL.
 
-2. Capture the thought.
+2. Capture the thought. You can also [include links and files](capture.md#save-links-and-files).
 
    ```sh
    clearminder capture "Renew passport"
@@ -69,6 +69,6 @@ Capture a thought, turn it into a project and a next action, then find that acti
    fd12274e-1a38-4e21-92a6-b417e3bebd82  Check renewal requirements  computer  Passport renewed
    ```
 
-`2b04eb04-0b68-46d0-bbb2-44749578a50c` is no longer in the inbox. The clarification saved the project and its first action together. Your IDs will differ from the examples.
+`2b04eb04-0b68-46d0-bbb2-44749578a50c` is no longer in the inbox. The clarification saved the project and its first action together. The project kept the original creation time. The new action has its own UUID and timestamps. Your IDs will differ from the examples.
 
 To see the other decisions, use [Clarify inbox items](clarify.md). To change an item's list or details later, use [Organize your lists](organize.md).

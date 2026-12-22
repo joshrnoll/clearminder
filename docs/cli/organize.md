@@ -50,7 +50,7 @@ clearminder organize fd12274e-1a38-4e21-92a6-b417e3bebd82 next-action --context 
 clearminder organize fd12274e-1a38-4e21-92a6-b417e3bebd82 someday
 ```
 
-The item keeps its ID and any fields that still apply. Supply missing details in the same command. You cannot move a project or turn another item into a project with `organize`.
+The item keeps its ID, creation time, links, and files. Any fields that still apply stay on the item. Supply missing details in the same command. You cannot move a project or turn another item into a project with `organize`.
 
 For scripts and agents, add `--non-interactive` to prevent prompts. Missing or invalid required data leaves the item unchanged.
 
